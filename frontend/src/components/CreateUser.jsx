@@ -1,59 +1,26 @@
-import axios from "axios";
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { createUser, errorMessage } from "../api";
+import UserForm from "./UserForm";
 
 function CreateUser() {
+    const navigate = useNavigate();
 
-    const [name, setName] = useState()
-    const [email, setEmail] = useState()
-    const [age, setAge] = useState()
-
-    const navigate = useNavigate()
-
-    const handleSubmit = (e) => {
-        e.preventDefault()
-        axios.post('http://localhost:3001/create', { name, email, age })
-            .then(res => {
-                console.log(res);
-                navigate('/')
-            })
-            .catch(err => console.log(err))
-    }
+    const handleSubmit = async (user) => {
+        try {
+            await createUser(user);
+        } catch (err) {
+            throw new Error(errorMessage(err));
+        }
+        navigate("/", { state: { toast: `${user.name} was added` } });
+    };
 
     return (
-        <div className="d-flex vh-100 bg-primary justify-content-center align-items-center">
-            <div className="w-50 bg-white rounded p-3">
-                <form onSubmit={handleSubmit}>
-                    <h2>Add User</h2>
-                    <div className="mb-2">
-                        <label htmlFor="">Name</label>
-                        <input
-                            type="text"
-                            placeholder="Enter Name"
-                            className="form-control"
-                            onChange={(e) => setName(e.target.value)}
-                        />
-                    </div>
-                    <div className="mb-2">
-                        <label htmlFor="">Email</label>
-                        <input
-                            type="email"
-                            placeholder="Enter Email"
-                            className="form-control"
-                            onChange={(e) => setEmail(e.target.value)}
-                        />
-                    </div>
-                    <div className="mb-2">
-                        <label htmlFor="">Age</label>
-                        <input
-                            type="text"
-                            placeholder="Enter Age"
-                            className="form-control"
-                            onChange={(e) => setAge(e.target.value)}
-                        />
-                    </div>
-                    <button className="btn btn-success">Submit</button>
-                </form>
+        <div className="narrow">
+            <Link to="/" className="back-link">← Back to users</Link>
+            <div className="card card-padded">
+                <h1>Add user</h1>
+                <p className="muted">Create a new person in your directory.</p>
+                <UserForm submitLabel="Create user" busyLabel="Creating…" onSubmit={handleSubmit} />
             </div>
         </div>
     );
